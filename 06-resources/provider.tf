@@ -1,13 +1,13 @@
 terraform {
-    required_version = "~ 1.7"
-    required_providers = {
-        aws = {
-            source  = "hashicorp/aws"
-            version = "~> 5.0"
-        }
+  required_version = "~ 1.7"
+  required_providers = {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
     }
+  }
 }
 
 providers "aws" {
-    region = "eu-west-1"
+  region = "eu-west-1"
 }
