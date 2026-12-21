@@ -31,9 +31,9 @@ data "aws_iam_policy_document" "static_website" {
   statement {
     sid = "PublicReadGetObject"
 
-    principals = {
-      type         = "*"
-      indentifiers = ["*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
     }
 
     actions = ["s3:GetObject"]
@@ -42,7 +42,7 @@ data "aws_iam_policy_document" "static_website" {
   }
 }
 
-resources "aws_s3_bucket" "public_read_bucket" {
+resource "aws_s3_bucket" "public_read_bucket" {
   bucket = "my-public-read-bucket"
 }
 

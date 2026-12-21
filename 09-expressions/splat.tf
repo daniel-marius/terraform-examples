@@ -5,7 +5,7 @@ locals {
 }
 
 output "firstnames_from_splat" {
-  value = local.firstnames_from_splat
+  value = local.firstname_from_splat
 }
 
 output "roles_from_splat" {

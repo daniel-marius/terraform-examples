@@ -7,11 +7,11 @@ resource "aws_s3_bucket" "static_website" {
 }
 
 resource "aws_s3_bucket_public_access_block" "static_website" {
-  bucket                    = aws_s3_bucket.static_website.id
-  block_public_acls         = false
-  block_public_policy       = false
-  ignore_public_acls        = false
-  restricted_public_buckets = false
+  bucket                  = aws_s3_bucket.static_website.id
+  block_public_acls       = false
+  block_public_policy     = false
+  ignore_public_acls      = false
+  restrict_public_buckets = false
 }
 
 resource "aws_s3_bucket_policy" "static_website_public_read" {
@@ -32,7 +32,7 @@ resource "aws_s3_bucket_policy" "static_website_public_read" {
 }
 
 resource "aws_s3_bucket_website_configuration" "static_website" {
-  bucket = aws_S3_bucket.static_website.id
+  bucket = aws_s3_bucket.static_website.id
 
   index_document {
     suffix = "index.html"
@@ -43,8 +43,8 @@ resource "aws_s3_bucket_website_configuration" "static_website" {
   }
 }
 
-resource "aws_S3_object" "index_html" {
-  bucket       = aws_S3_bucket.static_website.id
+resource "aws_s3_object" "index_html" {
+  bucket       = aws_s3_bucket.static_website.id
   key          = "index.html"
   source       = "build/index.html"
   etag         = filemd5("build/index.html")
@@ -52,7 +52,7 @@ resource "aws_S3_object" "index_html" {
 }
 
 resource "aws_s3_object" "error_html" {
-  bucket       = aws_s3_bucket.sta
+  bucket       = aws_s3_bucket.static_website.id
   key          = "error.html"
   source       = "build/error.html"
   etag         = filemd5("build/error.html")

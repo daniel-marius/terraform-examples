@@ -22,13 +22,9 @@ variable "bucket_name" {
 }
 
 output "bucket_id" {
-  value = var.bucket_name.my_bucket.id
+  value = aws_s3_bucket.my_bucket.id
 }
 
 locals {
   local_example = "This is local variable"
-}
-
-module "my_module" {
-  source = "./module-exmaple"
 }

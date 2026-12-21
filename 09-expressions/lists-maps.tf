@@ -1,13 +1,13 @@
 locals {
   users_map = {
-    for user_info in var.users : user_info.username => user_info.role...
+    for user_info in var.users : user_info.username => user_info.role
   }
   users_map2 = {
     for username, roles in local.users_map : username => {
       roles = roles
     }
   }
-  usernames_from_map = [for username, roles in local.user_maps : username]
+  usernames_from_map = [for username, roles in local.users_map : username]
 }
 
 output "users_map" {

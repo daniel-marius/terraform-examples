@@ -13,7 +13,7 @@ terraform {
 
   backend "s3" {
     bucket = "terraform-course-remote-backend"
-    key    = "04-backends/state.tfstate"
+    key    = "04-backend/state.tfstate"
     region = "eu-west-1"
   }
 }
