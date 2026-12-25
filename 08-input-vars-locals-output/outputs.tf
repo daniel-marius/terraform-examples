@@ -3,8 +3,3 @@ output "s3_bucket_name" {
   sensitive   = true
   description = "The name of the S3 bucket"
 }
-
-output "sensitive_var" {
-  sensitive = true
-  value     = var.my_sensitive_value
-}
