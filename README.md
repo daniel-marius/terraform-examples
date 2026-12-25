@@ -35,6 +35,9 @@ aws sts get-caller-identity
 | `10-functions` | Built-in Terraform functions |
 | `11-multiple-resources` | Creating resources from lists and maps |
 
+The static website example publishes objects through a private S3 bucket and
+CloudFront using HTTPS; direct public S3 access is blocked.
+
 ## Running an Example
 
 Change to a directory and initialize Terraform:
@@ -60,7 +63,7 @@ terraform destroy
 Format all Terraform files recursively:
 
 ```bash
-terraform fmt -recursive
+make fmt
 ```
 
 > [!WARNING]
