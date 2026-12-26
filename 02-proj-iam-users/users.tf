@@ -8,6 +8,8 @@ locals {
 
 # IAM users are persistent identities; role permissions are not attached to them directly.
 resource "aws_iam_user" "users" {
+  # checkov:skip=CKV_AWS_273:This example specifically teaches IAM users; production human access should use Identity Center.
+  # checkov:skip=CKV2_AWS_22:This example specifically demonstrates console login profiles.
   for_each = toset(local.users_from_yaml.users[*].username)
   name     = each.value
 }

@@ -14,6 +14,7 @@ on:
 permissions:
   actions: read
   contents: read
+  security-events: write
 
 jobs:
   terraform-checks:
@@ -49,14 +50,11 @@ jobs:
   tfsec:
     name: Run tfsec sarif report
     runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-      security-events: write
-
+    needs: terraform-checks
+    
     steps:
       - name: Clone repo
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
 
@@ -67,7 +65,7 @@ jobs:
           full_repo_scan: true
 
       - name: Upload SARIF file
-        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           # Path to SARIF file relative to the root of the repository
           sarif_file: tfsec.sarif

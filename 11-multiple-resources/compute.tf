@@ -22,6 +22,7 @@ data "aws_ami" "ubuntu" {
 
 data "aws_ami" "nginx" {
   most_recent = true
+  owners      = ["679593333241"]
 
   filter {
     name   = "name"
@@ -35,6 +36,7 @@ data "aws_ami" "nginx" {
 }
 
 resource "aws_instance" "from_list" {
+  # checkov:skip=CKV2_AWS_41:The instances do not need AWS API permissions.
   count         = length(var.ec2_instance_config_list)
   ami           = local.ami_ids[var.ec2_instance_config_list[count.index].ami]
   instance_type = var.ec2_instance_config_list[count.index].instance_type
@@ -49,12 +51,24 @@ resource "aws_instance" "from_list" {
 }
 
 resource "aws_instance" "from_map" {
+  # checkov:skip=CKV_AWS_135:The input validation intentionally restricts this example to t2.micro.
+  # checkov:skip=CKV2_AWS_41:The instances do not need AWS API permissions.
   # each.key   => holds the key of each key-value pair in the map 
   # each.value => holds the value of each key-value pair in the map
   for_each      = var.ec2_instance_config_map
   ami           = local.ami_ids[each.value.ami]
   instance_type = each.value.instance_type
   subnet_id     = aws_subnet.main[each.value.subnet_name].id
+
+  root_block_device {
+    encrypted = true
+  }
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  monitoring = true
 
   tags = {
     Name    = "${local.project}-${each.key}"
