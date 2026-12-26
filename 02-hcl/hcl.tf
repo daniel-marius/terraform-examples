@@ -8,7 +8,38 @@ terraform {
 }
 
 resource "aws_s3_bucket" "my_bucket" {
+  # checkov:skip=CKV_AWS_18:Access logging is not configured for this disposable syntax example.
+  # checkov:skip=CKV2_AWS_62:This example has no event-driven processing use case.
+  # checkov:skip=CKV2_AWS_61:Retention policy is intentionally left to the bucket owner.
+  # checkov:skip=CKV_AWS_144:Cross-region replication is outside this single-bucket example.
   bucket = var.bucket_name
+}
+
+resource "aws_s3_bucket_public_access_block" "my_bucket" {
+  bucket                  = aws_s3_bucket.my_bucket.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_versioning" "my_bucket" {
+  bucket = aws_s3_bucket.my_bucket.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "my_bucket" {
+  bucket = aws_s3_bucket.my_bucket.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "aws:kms"
+    }
+    bucket_key_enabled = true
+  }
 }
 
 data "aws_s3_bucket" "my_external_bucket" {

@@ -7,6 +7,7 @@ locals {
 }
 
 resource "aws_vpc" "main" {
+  # checkov:skip=CKV2_AWS_11:Flow logs add ongoing CloudWatch costs to this disposable networking demo.
   cidr_block = "10.0.0.0/16"
 
   tags = merge(local.common_tags, {
@@ -15,12 +16,19 @@ resource "aws_vpc" "main" {
 }
 
 resource "aws_subnet" "public" {
-  vpc_id     = aws_vpc.main.id
-  cidr_block = "10.0.0.0/24"
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.0.0/24"
+  map_public_ip_on_launch = false
 
   tags = merge(local.common_tags, {
     Name = "06-resources-public"
   })
+}
+
+resource "aws_default_security_group" "main" {
+  vpc_id  = aws_vpc.main.id
+  ingress = []
+  egress  = []
 }
 
 resource "aws_internet_gateway" "main" {

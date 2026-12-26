@@ -101,6 +101,11 @@ report to GitHub code scanning. Checkov findings fail its job; tfsec runs in
 soft-fail mode and reports findings without failing the scan step. SARIF upload
 requires code scanning to be available and enabled for the repository.
 
+Some Checkov policies require deployment-specific decisions or production
+services that are outside these learning examples. Any intentional exceptions
+are documented on the affected Terraform resource; review and reassess them
+before adapting an example for production.
+
 The workflow does not run `terraform validate`, `terraform test`, `plan`, or
 `apply`; run those locally as appropriate for each example.
 
