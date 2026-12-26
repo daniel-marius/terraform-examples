@@ -25,6 +25,7 @@ aws sts get-caller-identity
 | `01-benefits-iac` | Introduction to infrastructure-as-code |
 | `01-proj-static-website` | Static website hosted in Amazon S3 |
 | `02-hcl` | Terraform HCL syntax and basic blocks |
+| `02-proj-iam-users` | IAM users, console login profiles, and assumable roles |
 | `03-first-tf-project` | First Terraform AWS project |
 | `04-backend` | Remote S3 state backend |
 | `05-providers` | Multiple AWS provider configurations |
@@ -37,6 +38,23 @@ aws sts get-caller-identity
 
 The static website example publishes objects through a private S3 bucket and
 CloudFront using HTTPS; direct public S3 access is blocked.
+
+## IAM Users and Roles Example
+
+The `02-proj-iam-users` example reads `user-roles.yaml` to create IAM users and
+assign them to roles. Each role's trust policy lists the users allowed to assume
+it; the AWS managed policies in `roles.tf` provide permissions only after the
+user assumes the role. The `admin` role includes administrator access, so review
+the role assignments and policies before applying. Each defined role must have
+at least one assigned user, and role names in the YAML must match `roles.tf`.
+
+The example also creates console login profiles with generated passwords and
+requires a password reset on first login. The `passwords` output is marked
+sensitive, but passwords are stored in plaintext in Terraform state. Protect
+state and any backups or plans containing secrets, and distribute passwords
+securely. `terraform output -json passwords` reveals them: run it only in a
+secure environment. For production human access, prefer IAM Identity Center and
+require MFA rather than relying on long-lived IAM users.
 
 ## Running an Example
 
@@ -64,6 +82,14 @@ Format all Terraform files recursively:
 
 ```bash
 make fmt
+```
+
+Run Terraform tests in all examples from the repository root. Initialize each
+example containing tests first (for example,
+`terraform -chdir=02-proj-iam-users init`):
+
+```bash
+make test
 ```
 
 > [!WARNING]
