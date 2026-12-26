@@ -27,7 +27,7 @@ module "ec2" {
   instance_type          = local.instance_type
   vpc_security_group_ids = [module.vpc.default_security_group_id]
   subnet_id              = module.vpc.public_subnets[0]
-  
+
   root_block_device {
     encrypted = true
   }
