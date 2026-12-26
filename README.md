@@ -22,19 +22,21 @@ aws sts get-caller-identity
 
 | Directory                       | Topic                                                  |
 | ------------------------------- | ------------------------------------------------------ |
-| `01-benefits-iac`             | Introduction to infrastructure-as-code                 |
-| `01-proj-static-website`      | Static website hosted in Amazon S3                     |
-| `02-hcl`                      | Terraform HCL syntax and basic blocks                  |
-| `02-proj-iam-users`           | IAM users, console login profiles, and assumable roles |
-| `03-first-tf-project`         | First Terraform AWS project                            |
-| `04-backend`                  | Remote S3 state backend                                |
-| `05-providers`                | Multiple AWS provider configurations                   |
-| `06-resources`                | VPC, subnet, security group, and EC2 resources         |
-| `07-data-sources`             | AWS data sources and policy documents                  |
-| `08-input-vars-locals-output` | Input variables, locals, and outputs                   |
-| `09-expressions`              | Lists, maps, operators, and splat expressions          |
-| `10-functions`                | Built-in Terraform functions                           |
-| `11-multiple-resources`       | Creating resources from lists and maps                 |
+| `01-benefits-iac`               | Introduction to infrastructure-as-code                 |
+| `01-proj-static-website`        | Static website hosted in Amazon S3                     |
+| `02-hcl`                        | Terraform HCL syntax and basic blocks                  |
+| `02-proj-iam-users`             | IAM users, console login profiles, and assumable roles |
+| `03-first-tf-project`           | First Terraform AWS project                            |
+| `04-backend`                    | Remote S3 state backend                                |
+| `05-providers`                  | Multiple AWS provider configurations                   |
+| `06-resources`                  | VPC, subnet, security group, and EC2 resources         |
+| `07-data-sources`               | AWS data sources and policy documents                  |
+| `08-input-vars-locals-output`   | Input variables, locals, and outputs                   |
+| `09-expressions`                | Lists, maps, operators, and splat expressions          |
+| `10-functions`                  | Built-in Terraform functions                           |
+| `11-multiple-resources`         | Creating resources from lists and maps                 |
+| `12-tf-modules`                 | VPC and EC2 modules from the Terraform Registry        |
+| `13-local-modules`              | Local networking module with public and private subnets |
 
 The static website example publishes objects through a private S3 bucket and
 CloudFront using HTTPS; direct public S3 access is blocked.
@@ -56,6 +58,22 @@ Existing example keys and bucket encryption configurations are moved into the
 module in Terraform state; review `terraform plan` before applying. The
 multi-region provider example now creates a separate KMS key for the US bucket.
 Keep old keys available for any existing objects encrypted with them.
+
+## Local Networking Module
+
+The `13-local-modules` example calls the local `networking` module to create a
+VPC and public and private subnets, then launches an EC2 instance in a private
+subnet. It also outputs the VPC ID and subnet IDs and Availability Zones.
+Initialize it from the example root:
+
+```bash
+terraform -chdir=13-local-modules init
+terraform -chdir=13-local-modules validate
+```
+
+Subnet Availability Zones are configured in `13-local-modules/networking.tf`
+and must be available in the configured region. Private subnets in this example
+have no NAT gateway or internet route.
 
 ## IAM Users and Roles Example
 
@@ -96,11 +114,13 @@ Remove example infrastructure when you no longer need it:
 terraform destroy
 ```
 
-Format all Terraform files recursively:
+Format Terraform files recursively:
 
 ```bash
 make format
 ```
+
+To check formatting without changing files, run `terraform fmt -check -recursive`.
 
 Run Terraform tests in all examples from the repository root. Initialize each
 example containing tests first; mocked providers still require provider schemas:
@@ -117,20 +137,19 @@ make test
 ## Continuous Integration
 
 The Terraform CI workflow runs on pushes, pull requests targeting `main`, and
-manual dispatch. It checks Terraform formatting and scans the repository with
-Checkov. A separate tfsec job scans all example directories and uploads a SARIF
-report to GitHub code scanning. Checkov findings fail its job; tfsec runs in
-soft-fail mode and reports findings without failing the scan step. SARIF upload
-requires code scanning to be available and enabled for the repository.
+manual dispatch. It checks Terraform formatting, scans the repository with
+Checkov, and runs mocked tests. A tfsec job scans all example directories and
+uploads a SARIF report to GitHub code scanning. Checkov findings fail its job;
+tfsec runs in soft-fail mode and reports findings without failing the scan step.
+SARIF upload requires code scanning to be available and enabled for the repository.
 
 Some Checkov policies require deployment-specific decisions or production
 services that are outside these learning examples. Any intentional exceptions
 are documented on the affected Terraform resource; review and reassess them
 before adapting an example for production.
 
-The workflow runs the mocked Terraform tests but does not run
-`terraform validate`, `plan`, or `apply`; run those locally as appropriate for
-each example.
+The workflow does not run `terraform validate`, `plan`, or `apply`; run those
+locally as appropriate for each example.
 
 > [!WARNING]
 > Some examples create billable AWS resources, configure public network access,

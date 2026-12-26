@@ -2,7 +2,7 @@
 .PHONY: format test
 
 format:
-	terraform fmt -check -recursive
+	terraform fmt -recursive
 
 # Test each Terraform configuration that has tests in its root or tests/ directory.
 #
