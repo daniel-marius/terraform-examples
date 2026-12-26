@@ -39,6 +39,13 @@ aws sts get-caller-identity
 The static website example publishes objects through a private S3 bucket and
 CloudFront using HTTPS; direct public S3 access is blocked.
 
+The customer-managed S3 KMS keys delegate authorization to IAM in the owning
+AWS account. Grant the relevant IAM identities KMS permissions to use them.
+The website key also permits its CloudFront distribution to decrypt objects;
+changing default bucket encryption does not re-encrypt existing objects.
+Customer-managed keys incur AWS charges and are scheduled for deletion 30 days
+after `terraform destroy`; preserve keys needed to read retained object versions.
+
 ## IAM Users and Roles Example
 
 The `02-proj-iam-users` example reads `user-roles.yaml` to create IAM users and

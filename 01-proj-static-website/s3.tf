@@ -19,10 +19,36 @@ resource "aws_s3_bucket_versioning" "static_website" {
   }
 }
 
+data "aws_caller_identity" "current" {}
+
+data "aws_partition" "current" {}
+
 resource "aws_kms_key" "s3files" {
   description             = "KMS key for S3 Files encryption"
   deletion_window_in_days = 30
   enable_key_rotation     = true
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "EnableIAMUserPermissions"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root" }
+        Action    = "kms:*"
+        Resource  = "*"
+      },
+      {
+        Sid       = "AllowCloudFrontDecrypt"
+        Effect    = "Allow"
+        Principal = { Service = "cloudfront.amazonaws.com" }
+        Action    = "kms:Decrypt"
+        Resource  = "*"
+        Condition = {
+          StringEquals = { "AWS:SourceArn" = aws_cloudfront_distribution.static_website.arn }
+        }
+      }
+    ]
+  })
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "static_website" {
@@ -30,7 +56,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "static_website" {
 
   rule {
     apply_server_side_encryption_by_default {
-      kms_master_key_id = module.s3files.key_arn
+      kms_master_key_id = aws_kms_key.s3files.arn
       sse_algorithm     = "aws:kms"
     }
     bucket_key_enabled = true
@@ -132,6 +158,8 @@ resource "aws_s3_object" "index_html" {
   source       = "build/index.html"
   etag         = filemd5("build/index.html")
   content_type = "text/html"
+
+  depends_on = [aws_s3_bucket_server_side_encryption_configuration.static_website]
 }
 
 resource "aws_s3_object" "error_html" {
@@ -140,4 +168,6 @@ resource "aws_s3_object" "error_html" {
   source       = "build/error.html"
   etag         = filemd5("build/error.html")
   content_type = "text/html"
+
+  depends_on = [aws_s3_bucket_server_side_encryption_configuration.static_website]
 }

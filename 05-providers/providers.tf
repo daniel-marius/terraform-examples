@@ -68,10 +68,24 @@ resource "aws_s3_bucket_versioning" "us_east_1" {
   }
 }
 
+data "aws_caller_identity" "current" {}
+
+data "aws_partition" "current" {}
+
 resource "aws_kms_key" "s3files" {
   description             = "KMS key for S3 Files encryption"
   deletion_window_in_days = 30
   enable_key_rotation     = true
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "EnableIAMUserPermissions"
+      Effect    = "Allow"
+      Principal = { AWS = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root" }
+      Action    = "kms:*"
+      Resource  = "*"
+    }]
+  })
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "eu_west_1" {
@@ -79,7 +93,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "eu_west_1" {
 
   rule {
     apply_server_side_encryption_by_default {
-      kms_master_key_id = module.s3files.key_arn
+      kms_master_key_id = aws_kms_key.s3files.arn
       sse_algorithm     = "aws:kms"
     }
     bucket_key_enabled = true
