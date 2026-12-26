@@ -68,12 +68,19 @@ resource "aws_s3_bucket_versioning" "us_east_1" {
   }
 }
 
+resource "aws_kms_key" "s3files" {
+  description             = "KMS key for S3 Files encryption"
+  deletion_window_in_days = 30
+  enable_key_rotation     = true
+}
+
 resource "aws_s3_bucket_server_side_encryption_configuration" "eu_west_1" {
   bucket = aws_s3_bucket.eu_west_1.id
 
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "aws:kms"
+      kms_master_key_id = module.s3files.key_arn
+      sse_algorithm     = "aws:kms"
     }
     bucket_key_enabled = true
   }
