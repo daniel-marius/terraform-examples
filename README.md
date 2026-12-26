@@ -46,6 +46,17 @@ changing default bucket encryption does not re-encrypt existing objects.
 Customer-managed keys incur AWS charges and are scheduled for deletion 30 days
 after `terraform destroy`; preserve keys needed to read retained object versions.
 
+The shared `modules/s3-security` module also creates a private S3 access-log
+bucket per source bucket, in the same account and Region. S3 log delivery
+requires SSE-S3 encryption on the destination. Log storage and versioning incur
+charges; logs are not automatically expired, and nonempty log buckets must be
+emptied before Terraform can destroy them. Server access logging is best effort.
+
+Existing example keys and bucket encryption configurations are moved into the
+module in Terraform state; review `terraform plan` before applying. The
+multi-region provider example now creates a separate KMS key for the US bucket.
+Keep old keys available for any existing objects encrypted with them.
+
 ## IAM Users and Roles Example
 
 The `02-proj-iam-users` example reads `user-roles.yaml` to create IAM users and
@@ -97,7 +108,9 @@ example containing tests first; mocked providers still require provider schemas:
 ```bash
 terraform -chdir=01-proj-static-website init
 terraform -chdir=02-proj-iam-users init
+terraform -chdir=05-providers init
 terraform -chdir=07-data-sources init
+terraform -chdir=modules/s3-security init
 make test
 ```
 
@@ -115,8 +128,9 @@ services that are outside these learning examples. Any intentional exceptions
 are documented on the affected Terraform resource; review and reassess them
 before adapting an example for production.
 
-The workflow does not run `terraform validate`, `terraform test`, `plan`, or
-`apply`; run those locally as appropriate for each example.
+The workflow runs the mocked Terraform tests but does not run
+`terraform validate`, `plan`, or `apply`; run those locally as appropriate for
+each example.
 
 > [!WARNING]
 > Some examples create billable AWS resources, configure public network access,

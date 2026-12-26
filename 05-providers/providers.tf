@@ -18,7 +18,6 @@ provider "aws" {
 }
 
 resource "aws_s3_bucket" "eu_west_1" {
-  # checkov:skip=CKV_AWS_18:Access logging is not configured for this disposable provider example.
   # checkov:skip=CKV2_AWS_62:This example has no event-driven processing use case.
   # checkov:skip=CKV2_AWS_61:Retention policy is intentionally left to the bucket owner.
   # checkov:skip=CKV_AWS_144:Cross-region replication is outside this provider example.
@@ -26,7 +25,6 @@ resource "aws_s3_bucket" "eu_west_1" {
 }
 
 resource "aws_s3_bucket" "us_east_1" {
-  # checkov:skip=CKV_AWS_18:Access logging is not configured for this disposable provider example.
   # checkov:skip=CKV2_AWS_62:This example has no event-driven processing use case.
   # checkov:skip=CKV2_AWS_61:Retention policy is intentionally left to the bucket owner.
   # checkov:skip=CKV_AWS_144:Cross-region replication is outside this provider example.
@@ -68,47 +66,32 @@ resource "aws_s3_bucket_versioning" "us_east_1" {
   }
 }
 
-data "aws_caller_identity" "current" {}
-
-data "aws_partition" "current" {}
-
-resource "aws_kms_key" "s3files" {
-  description             = "KMS key for S3 Files encryption"
-  deletion_window_in_days = 30
-  enable_key_rotation     = true
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Sid       = "EnableIAMUserPermissions"
-      Effect    = "Allow"
-      Principal = { AWS = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root" }
-      Action    = "kms:*"
-      Resource  = "*"
-    }]
-  })
+moved {
+  from = aws_kms_key.s3files
+  to   = module.s3_security_eu.aws_kms_key.s3files
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "eu_west_1" {
-  bucket = aws_s3_bucket.eu_west_1.id
-
-  rule {
-    apply_server_side_encryption_by_default {
-      kms_master_key_id = aws_kms_key.s3files.arn
-      sse_algorithm     = "aws:kms"
-    }
-    bucket_key_enabled = true
-  }
+moved {
+  from = aws_s3_bucket_server_side_encryption_configuration.eu_west_1
+  to   = module.s3_security_eu.aws_s3_bucket_server_side_encryption_configuration.source
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "us_east_1" {
-  bucket   = aws_s3_bucket.us_east_1.id
-  provider = aws.us-east
+moved {
+  from = aws_s3_bucket_server_side_encryption_configuration.us_east_1
+  to   = module.s3_security_us.aws_s3_bucket_server_side_encryption_configuration.source
+}
 
-  rule {
-    apply_server_side_encryption_by_default {
-      kms_master_key_id = aws_kms_key.s3files.arn
-      sse_algorithm     = "aws:kms"
-    }
-    bucket_key_enabled = true
+module "s3_security_eu" {
+  source     = "../modules/s3-security"
+  bucket_id  = aws_s3_bucket.eu_west_1.id
+  bucket_arn = aws_s3_bucket.eu_west_1.arn
+}
+
+module "s3_security_us" {
+  source = "../modules/s3-security"
+  providers = {
+    aws = aws.us-east
   }
+  bucket_id  = aws_s3_bucket.us_east_1.id
+  bucket_arn = aws_s3_bucket.us_east_1.arn
 }

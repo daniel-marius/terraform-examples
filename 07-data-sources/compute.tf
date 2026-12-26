@@ -15,8 +15,6 @@ data "aws_ami" "ubuntu" {
 
 data "aws_caller_identity" "current" {}
 
-data "aws_partition" "current" {}
-
 data "aws_region" "current" {}
 
 data "aws_vpc" "prod_vpc" {
@@ -46,7 +44,6 @@ data "aws_iam_policy_document" "static_website" {
 }
 
 resource "aws_s3_bucket" "public_read_bucket" {
-  # checkov:skip=CKV_AWS_18:Access logging is not configured for this disposable data-source example.
   # checkov:skip=CKV2_AWS_62:This example has no event-driven processing use case.
   # checkov:skip=CKV2_AWS_61:Retention policy is intentionally left to the bucket owner.
   # checkov:skip=CKV_AWS_144:Cross-region replication is outside this single-region example.
@@ -70,32 +67,20 @@ resource "aws_s3_bucket_versioning" "public_read_bucket" {
   }
 }
 
-resource "aws_kms_key" "s3files" {
-  description             = "KMS key for S3 Files encryption"
-  deletion_window_in_days = 30
-  enable_key_rotation     = true
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Sid       = "EnableIAMUserPermissions"
-      Effect    = "Allow"
-      Principal = { AWS = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root" }
-      Action    = "kms:*"
-      Resource  = "*"
-    }]
-  })
+moved {
+  from = aws_kms_key.s3files
+  to   = module.s3_security.aws_kms_key.s3files
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "public_read_bucket" {
-  bucket = aws_s3_bucket.public_read_bucket.id
+moved {
+  from = aws_s3_bucket_server_side_encryption_configuration.public_read_bucket
+  to   = module.s3_security.aws_s3_bucket_server_side_encryption_configuration.source
+}
 
-  rule {
-    apply_server_side_encryption_by_default {
-      kms_master_key_id = aws_kms_key.s3files.arn
-      sse_algorithm     = "aws:kms"
-    }
-    bucket_key_enabled = true
-  }
+module "s3_security" {
+  source     = "../modules/s3-security"
+  bucket_id  = aws_s3_bucket.public_read_bucket.id
+  bucket_arn = aws_s3_bucket.public_read_bucket.arn
 }
 
 resource "aws_instance" "web" {

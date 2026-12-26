@@ -4,7 +4,6 @@ resource "random_id" "bucket_suffix" {
 
 resource "aws_s3_bucket" "static_website" {
   # These controls depend on production retention, audit, and recovery requirements.
-  # checkov:skip=CKV_AWS_18:Access logging is not configured for this disposable website demo.
   # checkov:skip=CKV2_AWS_62:This static site has no event-driven processing use case.
   # checkov:skip=CKV2_AWS_61:Retention policy is intentionally left to the bucket owner.
   # checkov:skip=CKV_AWS_144:Cross-region replication is outside this single-region demo.
@@ -19,48 +18,21 @@ resource "aws_s3_bucket_versioning" "static_website" {
   }
 }
 
-data "aws_caller_identity" "current" {}
-
-data "aws_partition" "current" {}
-
-resource "aws_kms_key" "s3files" {
-  description             = "KMS key for S3 Files encryption"
-  deletion_window_in_days = 30
-  enable_key_rotation     = true
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid       = "EnableIAMUserPermissions"
-        Effect    = "Allow"
-        Principal = { AWS = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root" }
-        Action    = "kms:*"
-        Resource  = "*"
-      },
-      {
-        Sid       = "AllowCloudFrontDecrypt"
-        Effect    = "Allow"
-        Principal = { Service = "cloudfront.amazonaws.com" }
-        Action    = "kms:Decrypt"
-        Resource  = "*"
-        Condition = {
-          StringEquals = { "AWS:SourceArn" = aws_cloudfront_distribution.static_website.arn }
-        }
-      }
-    ]
-  })
+moved {
+  from = aws_kms_key.s3files
+  to   = module.s3_security.aws_kms_key.s3files
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "static_website" {
-  bucket = aws_s3_bucket.static_website.id
+moved {
+  from = aws_s3_bucket_server_side_encryption_configuration.static_website
+  to   = module.s3_security.aws_s3_bucket_server_side_encryption_configuration.source
+}
 
-  rule {
-    apply_server_side_encryption_by_default {
-      kms_master_key_id = aws_kms_key.s3files.arn
-      sse_algorithm     = "aws:kms"
-    }
-    bucket_key_enabled = true
-  }
+module "s3_security" {
+  source                      = "../modules/s3-security"
+  bucket_id                   = aws_s3_bucket.static_website.id
+  bucket_arn                  = aws_s3_bucket.static_website.arn
+  cloudfront_distribution_arn = aws_cloudfront_distribution.static_website.arn
 }
 
 resource "aws_s3_bucket_public_access_block" "static_website" {
@@ -159,7 +131,7 @@ resource "aws_s3_object" "index_html" {
   etag         = filemd5("build/index.html")
   content_type = "text/html"
 
-  depends_on = [aws_s3_bucket_server_side_encryption_configuration.static_website]
+  depends_on = [module.s3_security]
 }
 
 resource "aws_s3_object" "error_html" {
@@ -169,5 +141,5 @@ resource "aws_s3_object" "error_html" {
   etag         = filemd5("build/error.html")
   content_type = "text/html"
 
-  depends_on = [aws_s3_bucket_server_side_encryption_configuration.static_website]
+  depends_on = [module.s3_security]
 }
