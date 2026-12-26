@@ -1,8 +1,8 @@
 # These targets are commands, not files that make should check for changes.
-.PHONY: fmt test
+.PHONY: format test
 
-fmt:
-	terraform fmt -recursive
+format:
+	terraform fmt -check -recursive
 
 # Test each Terraform configuration that has tests in its root or tests/ directory.
 #
