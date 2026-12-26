@@ -11,6 +11,7 @@ data "aws_availability_zones" "azs" {
 
 module "vpc" {
   # checkov:skip=CKV_TF_1:This example demonstrates a version-pinned Terraform Registry module rather than a Git source.
+  # checkov:skip=CKV2_AWS_11:Flow logs add ongoing CloudWatch costs to this disposable networking example.
   source  = "terraform-aws-modules/vpc/aws"
   version = "5.5.3"
 

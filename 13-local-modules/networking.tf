@@ -1,4 +1,5 @@
 module "vpc" {
+  # checkov:skip=CKV2_AWS_11:Flow logs add ongoing CloudWatch costs to this disposable networking example.
   source = "./networking"
 
   vpc_config = {
