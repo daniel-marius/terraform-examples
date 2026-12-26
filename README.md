@@ -92,6 +92,18 @@ example containing tests first (for example,
 make test
 ```
 
+## Continuous Integration
+
+The Terraform CI workflow runs on pushes, pull requests targeting `main`, and
+manual dispatch. It checks Terraform formatting and scans the repository with
+Checkov. A separate tfsec job scans all example directories and uploads a SARIF
+report to GitHub code scanning. Checkov findings fail its job; tfsec runs in
+soft-fail mode and reports findings without failing the scan step. SARIF upload
+requires code scanning to be available and enabled for the repository.
+
+The workflow does not run `terraform validate`, `terraform test`, `plan`, or
+`apply`; run those locally as appropriate for each example.
+
 > [!WARNING]
 > Some examples create billable AWS resources, configure public network access,
 > or use fixed bucket names. Review each example and the AWS provider region

@@ -3,7 +3,7 @@
 # separate terms of service, privacy policy, and support
 # documentation.
 
-name: tfsec
+name: Terraform CI
 
 on:
   push:
@@ -11,7 +11,41 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  actions: read
+  contents: read
+
 jobs:
+  terraform-checks:
+    name: Terraform formatting and Checkov
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.7.6
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install Checkov
+        run: pip install checkov
+
+      - name: Run Checkov
+        run: checkov -d . --framework terraform
+
   tfsec:
     name: Run tfsec sarif report
     runs-on: ubuntu-latest
@@ -23,11 +57,14 @@ jobs:
     steps:
       - name: Clone repo
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - name: Run tfsec
         uses: aquasecurity/tfsec-sarif-action@21ded20e8ca120cd9d3d6ab04ef746477542a608
         with:
           sarif_file: tfsec.sarif
+          full_repo_scan: true
 
       - name: Upload SARIF file
         uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063
