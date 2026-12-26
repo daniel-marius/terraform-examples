@@ -18,6 +18,7 @@ data "aws_ami" "ubuntu" {
 }
 
 module "ec2" {
+  # checkov:skip=CKV_TF_1:This example demonstrates a version-pinned Terraform Registry module rather than a Git source.
   source  = "terraform-aws-modules/ec2-instance/aws"
   version = "5.6.1"
 

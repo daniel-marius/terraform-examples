@@ -19,6 +19,11 @@ output "vpc_id" {
   value       = aws_vpc.this.id
 }
 
+output "vpc_cidr_block" {
+  description = "The CIDR block of the VPC."
+  value       = aws_vpc.this.cidr_block
+}
+
 output "public_subnets" {
   description = "The ID and the availability zone of public subnets."
   value       = local.output_public_subnets

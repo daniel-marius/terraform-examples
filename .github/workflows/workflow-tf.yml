@@ -53,6 +53,7 @@ jobs:
           terraform -chdir=02-proj-iam-users init -backend=false -input=false
           terraform -chdir=05-providers init -backend=false -input=false
           terraform -chdir=07-data-sources init -backend=false -input=false
+          terraform -chdir=13-local-modules init -backend=false -input=false
           terraform -chdir=modules/s3-security init -backend=false -input=false
 
       - name: Run Terraform tests

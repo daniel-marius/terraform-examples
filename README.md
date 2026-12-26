@@ -73,7 +73,9 @@ terraform -chdir=13-local-modules validate
 
 Subnet Availability Zones are configured in `13-local-modules/networking.tf`
 and must be available in the configured region. Private subnets in this example
-have no NAT gateway or internet route.
+have no NAT gateway or internet route. The instance's security group permits
+traffic from its own group and outbound traffic within the VPC; the VPC default
+security group denies all traffic. Detailed EC2 monitoring incurs AWS charges.
 
 ## IAM Users and Roles Example
 
@@ -130,6 +132,7 @@ terraform -chdir=01-proj-static-website init
 terraform -chdir=02-proj-iam-users init
 terraform -chdir=05-providers init
 terraform -chdir=07-data-sources init
+terraform -chdir=13-local-modules init
 terraform -chdir=modules/s3-security init
 make test
 ```

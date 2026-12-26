@@ -5,10 +5,12 @@ locals {
 }
 
 data "aws_availability_zones" "azs" {
+  # checkov:skip=CKV_AWS_394:This example discovers available zones for one public and one private subnet.
   state = "available"
 }
 
 module "vpc" {
+  # checkov:skip=CKV_TF_1:This example demonstrates a version-pinned Terraform Registry module rather than a Git source.
   source  = "terraform-aws-modules/vpc/aws"
   version = "5.5.3"
 

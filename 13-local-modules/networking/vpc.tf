@@ -9,15 +9,23 @@ locals {
 }
 
 data "aws_availability_zones" "available" {
+  # checkov:skip=CKV_AWS_394:The full available-zone list is used only to validate explicitly configured subnets.
   state = "available"
 }
 
 resource "aws_vpc" "this" {
+  # checkov:skip=CKV2_AWS_11:Flow logs add ongoing CloudWatch costs to this disposable networking example.
   cidr_block = var.vpc_config.cidr_block
 
   tags = {
     Name = var.vpc_config.name
   }
+}
+
+resource "aws_default_security_group" "this" {
+  vpc_id  = aws_vpc.this.id
+  ingress = []
+  egress  = []
 }
 
 resource "aws_subnet" "this" {
