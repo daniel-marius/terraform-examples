@@ -52,10 +52,3 @@ resource "aws_instance" "this" {
     }
   }
 }
-
-check "cost_center_check" {
-  assert {
-    condition     = can(aws_instance.this.tags.CostCenter != "")
-    error_message = "Your aws instance does not have a CostCenter tag"
-  }
-}

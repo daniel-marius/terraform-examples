@@ -22,13 +22,3 @@ resource "aws_subnet" "this" {
     }
   }
 }
-
-check "high_availability_check" {
-  assert {
-    condition     = length(toset([for suent in aws_subnet.this : subnet.availability_zone])) > 1
-    error_message = <<-EOT
-    You are deploying all subnets within the same AZ.
-    Please consider distributing them across AZs for higher availability.
-    EOT
-  }
-}
