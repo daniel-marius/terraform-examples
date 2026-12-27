@@ -29,6 +29,6 @@ variable "additional_tags" {
 
 variable "my_sensitive_value" {
   type      = string
-  default   = ""
+  default   = "my_sensitive_value"
   sensitive = true
 }

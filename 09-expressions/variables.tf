@@ -44,5 +44,5 @@ variable "users" {
 
 variable "user_to_output" {
   type    = string
-  default = ""
+  default = "user_to_output"
 }
