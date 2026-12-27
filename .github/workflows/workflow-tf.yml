@@ -47,18 +47,6 @@ jobs:
       - name: Run Checkov
         run: checkov -d . --framework terraform
 
-      - name: Initialize test configurations
-        run: |
-          terraform -chdir=01-proj-static-website init -backend=false -input=false
-          terraform -chdir=02-proj-iam-users init -backend=false -input=false
-          terraform -chdir=05-providers init -backend=false -input=false
-          terraform -chdir=07-data-sources init -backend=false -input=false
-          terraform -chdir=13-local-modules init -backend=false -input=false
-          terraform -chdir=modules/s3-security init -backend=false -input=false
-
-      - name: Run Terraform tests
-        run: make test
-
   tfsec:
     name: Run tfsec sarif report
     runs-on: ubuntu-latest

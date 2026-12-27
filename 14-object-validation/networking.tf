@@ -3,6 +3,7 @@ data "aws_vpc" "default" {
 }
 
 data "aws_availability_zones" "available" {
+  # checkov:skip=CKV_AWS_394:The full available-zone list is used only to validate explicitly configured subnets.
   state = "available"
 }
 
