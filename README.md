@@ -20,23 +20,24 @@ aws sts get-caller-identity
 
 ## Examples
 
-| Directory                       | Topic                                                  |
-| ------------------------------- | ------------------------------------------------------ |
-| `01-benefits-iac`               | Introduction to infrastructure-as-code                 |
-| `01-proj-static-website`        | Static website hosted in Amazon S3                     |
-| `02-hcl`                        | Terraform HCL syntax and basic blocks                  |
-| `02-proj-iam-users`             | IAM users, console login profiles, and assumable roles |
-| `03-first-tf-project`           | First Terraform AWS project                            |
-| `04-backend`                    | Remote S3 state backend                                |
-| `05-providers`                  | Multiple AWS provider configurations                   |
-| `06-resources`                  | VPC, subnet, security group, and EC2 resources         |
-| `07-data-sources`               | AWS data sources and policy documents                  |
-| `08-input-vars-locals-output`   | Input variables, locals, and outputs                   |
-| `09-expressions`                | Lists, maps, operators, and splat expressions          |
-| `10-functions`                  | Built-in Terraform functions                           |
-| `11-multiple-resources`         | Creating resources from lists and maps                 |
-| `12-tf-modules`                 | VPC and EC2 modules from the Terraform Registry        |
-| `13-local-modules`              | Local networking module with public and private subnets |
+| Directory                       | Topic                                                   |
+| ------------------------------- | ------------------------------------------------------- |
+| `01-benefits-iac`             | Introduction to infrastructure-as-code                  |
+| `01-proj-static-website`      | Static website hosted in Amazon S3                      |
+| `02-hcl`                      | Terraform HCL syntax and basic blocks                   |
+| `02-proj-iam-users`           | IAM users, console login profiles, and assumable roles  |
+| `03-first-tf-project`         | First Terraform AWS project                             |
+| `04-backend`                  | Remote S3 state backend                                 |
+| `05-providers`                | Multiple AWS provider configurations                    |
+| `06-resources`                | VPC, subnet, security group, and EC2 resources          |
+| `07-data-sources`             | AWS data sources and policy documents                   |
+| `08-input-vars-locals-output` | Input variables, locals, and outputs                    |
+| `09-expressions`              | Lists, maps, operators, and splat expressions           |
+| `10-functions`                | Built-in Terraform functions                            |
+| `11-multiple-resources`       | Creating resources from lists and maps                  |
+| `12-tf-modules`               | VPC and EC2 modules from the Terraform Registry         |
+| `13-local-modules`            | Local networking module with public and private subnets |
+| `14-object-validation`        | Precondition, Postcondition, Check Blocks               |
 
 The static website example publishes objects through a private S3 bucket and
 CloudFront using HTTPS; direct public S3 access is blocked.
