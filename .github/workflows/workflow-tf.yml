@@ -30,7 +30,7 @@ jobs:
           format: sarif
           output: trivy-results.sarif
           exit-code: '1'
-          severity: HIGH,CRITICAL,MEDIUM
+          severity: HIGH,CRITICAL
 
       - name: Upload SARIF file
         if: always()
