@@ -1,6 +1,7 @@
 variable "ec2_instance_type" {
   type        = string
   description = "The type of the managed EC2 instances."
+  default     = "t2.micro"
 
   validation {
     condition     = contains(["t2.micro", "t3.micro"], var.ec2_instance_type)
