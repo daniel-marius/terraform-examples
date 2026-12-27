@@ -1,9 +1,17 @@
 variable "numbers_list" {
-  type = list(number)
+  type    = list(number)
+  default = [1, 2, 3, 4, 5]
 }
 
 variable "numbers_map" {
   type = map(number)
+
+  default = {
+    first  = 1
+    second = 2
+    third  = 3
+    fourth = 4
+  }
 }
 
 variable "objects_list" {
@@ -11,6 +19,13 @@ variable "objects_list" {
     firstname = string
     lastname  = string
   }))
+
+  default = [
+    {
+      firstname = "fname"
+      lastname  = "lname"
+    }
+  ]
 }
 
 variable "users" {
@@ -18,8 +33,16 @@ variable "users" {
     username = string
     role     = string
   }))
+
+  default = [
+    {
+      username = "uname"
+      role     = "role"
+    }
+  ]
 }
 
 variable "user_to_output" {
-  type = string
+  type    = string
+  default = ""
 }
