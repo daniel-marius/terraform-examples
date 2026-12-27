@@ -141,11 +141,8 @@ make test
 ## Continuous Integration
 
 The Terraform CI workflow runs on pushes, pull requests targeting `main`, and
-manual dispatch. It checks Terraform formatting, scans the repository with
-Checkov, and runs mocked tests. A tfsec job scans all example directories and
-uploads a SARIF report to GitHub code scanning. Checkov findings fail its job;
-tfsec runs in soft-fail mode and reports findings without failing the scan step.
-SARIF upload requires code scanning to be available and enabled for the repository.
+manual dispatch. A trivy job scans all example directories and
+and outputs in atable all severities found in tf files. A second job runs and checks for Terraform formatting, validation, and scans the repository with Checkov. SARIF upload requires code scanning to be available and enabled for the repository.
 
 Some Checkov policies require deployment-specific decisions or production
 services that are outside these learning examples. Any intentional exceptions
