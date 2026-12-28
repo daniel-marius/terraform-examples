@@ -120,6 +120,41 @@ moves update Terraform state without the same lifecycle as a normal resource
 creation; `removed` blocks and tainted resources can otherwise leave objects
 behind or recreate infrastructure unexpectedly.
 
+Useful Terraform commands for this section:
+
+```bash
+# Preview the state changes
+terraform -chdir=15-state-manipulation plan
+
+# Import an existing S3 public access block
+terraform -chdir=15-state-manipulation import \
+  aws_s3_bucket_public_access_block.remote_state my-bucket
+
+# Move a resource address using configuration declared in moved blocks
+terraform -chdir=15-state-manipulation state list
+terraform -chdir=15-state-manipulation plan
+
+# Remove a resource from state and conditionally destroy it using the removed block
+terraform -chdir=15-state-manipulation apply
+
+# Taint a resource; the next apply will replace it
+terraform -chdir=15-state-manipulation taint aws_s3_bucket.tainted
+
+# Or use the recommended replacement flag without changing the resource's state taint
+terraform -chdir=15-state-manipulation apply \
+  -replace=aws_s3_bucket.tainted
+
+# Inspect state after an operation
+terraform -chdir=15-state-manipulation state list
+terraform -chdir=15-state-manipulation state show aws_s3_bucket.tainted
+```
+
+Before importing an existing object, confirm that its real identifier matches
+the `id` used in `import.tf`. For removal, review `remove.tf` and the `destroy`
+setting in the `removed` block before applying. Use `-replace` when possible;
+`terraform taint` is a legacy workflow and may not be available or preferred in
+newer Terraform releases.
+
 ## Running an Example
 
 Change to an example directory and initialize Terraform:
