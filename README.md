@@ -1,15 +1,19 @@
 # Terraform Examples
 
-A collection of small Terraform examples covering core infrastructure-as-code
-concepts, from a first AWS project to variables, expressions, functions, and
-multiple resources.
+A hands-on collection of small Terraform configurations covering
+infrastructure-as-code concepts, from the first AWS resources through modules,
+state management, testing, and validation.
+
+Most examples target AWS and should be treated as learning exercises rather
+than production-ready deployments.
 
 ## Prerequisites
 
 - Terraform 1.7 or newer
 - An AWS account and configured AWS credentials
-- AWS CLI credentials or environment variables with permission to create the
+- AWS CLI credentials or environment variables with permission to create
   resources in the selected region
+- Terraform providers are downloaded during `terraform init`
 
 Check your local setup before running an example:
 
@@ -20,24 +24,25 @@ aws sts get-caller-identity
 
 ## Examples
 
-| Directory                       | Topic                                                   |
-| ------------------------------- | ------------------------------------------------------- |
-| `01-benefits-iac`             | Introduction to infrastructure-as-code                  |
-| `01-proj-static-website`      | Static website hosted in Amazon S3                      |
-| `02-hcl`                      | Terraform HCL syntax and basic blocks                   |
-| `02-proj-iam-users`           | IAM users, console login profiles, and assumable roles  |
-| `03-first-tf-project`         | First Terraform AWS project                             |
-| `04-backend`                  | Remote S3 state backend                                 |
-| `05-providers`                | Multiple AWS provider configurations                    |
-| `06-resources`                | VPC, subnet, security group, and EC2 resources          |
-| `07-data-sources`             | AWS data sources and policy documents                   |
-| `08-input-vars-locals-output` | Input variables, locals, and outputs                    |
-| `09-expressions`              | Lists, maps, operators, and splat expressions           |
-| `10-functions`                | Built-in Terraform functions                            |
-| `11-multiple-resources`       | Creating resources from lists and maps                  |
-| `12-tf-modules`               | VPC and EC2 modules from the Terraform Registry         |
-| `13-local-modules`            | Local networking module with public and private subnets |
-| `14-object-validation`        | Precondition, Postcondition, Check Blocks               |
+| Directory | Topic |
+| --- | --- |
+| `01-benefits-iac` | Introduction to infrastructure as code |
+| `01-proj-static-website` | Static website hosted in Amazon S3 and CloudFront |
+| `02-hcl` | Terraform HCL syntax and basic blocks |
+| `02-proj-iam-users` | IAM users, console profiles, and assumable roles |
+| `03-first-tf-project` | First Terraform AWS project |
+| `04-backend` | Remote S3 state backend |
+| `05-providers` | Multiple AWS provider configurations |
+| `06-resources` | VPC, subnet, security group, and EC2 resources |
+| `07-data-sources` | AWS data sources and policy documents |
+| `08-input-vars-locals-output` | Input variables, locals, and outputs |
+| `09-expressions` | Lists, maps, operators, and splat expressions |
+| `10-functions` | Built-in Terraform functions |
+| `11-multiple-resources` | Creating resources from lists and maps |
+| `12-tf-modules` | VPC and EC2 modules from the Terraform Registry |
+| `13-local-modules` | Local networking module with public and private subnets |
+| `14-object-validation` | Preconditions, postconditions, and check blocks |
+| `15-state-manipulation` | Importing, moving, removing, and tainting state |
 
 The static website example publishes objects through a private S3 bucket and
 CloudFront using HTTPS; direct public S3 access is blocked.
@@ -95,38 +100,72 @@ securely. `terraform output -json passwords` reveals them: run it only in a
 secure environment. For production human access, prefer IAM Identity Center and
 require MFA rather than relying on long-lived IAM users.
 
+## State Manipulation
+
+The `15-state-manipulation` example demonstrates common Terraform state
+operations:
+
+- Import an existing S3 public access block by linking it to its bucket and
+  declaring the `aws_s3_bucket_public_access_block` resource with an `import`
+  block.
+- Move EC2 instances between list indexes, resource addresses, and a child
+  module with `moved` blocks.
+- Use `removed` blocks to control whether a resource is removed from state and
+  optionally destroyed.
+- Practice the taint-and-replace workflow with representative S3, VPC, and
+  subnet resources.
+
+Review `terraform plan` before and after each state operation. Import and state
+moves update Terraform state without the same lifecycle as a normal resource
+creation; `removed` blocks and tainted resources can otherwise leave objects
+behind or recreate infrastructure unexpectedly.
+
 ## Running an Example
 
-Change to a directory and initialize Terraform:
+Change to an example directory and initialize Terraform:
 
 ```bash
 cd 03-first-tf-project
 terraform init
 ```
 
-Review the proposed changes before applying them:
+Review and apply the proposed infrastructure changes:
 
 ```bash
 terraform plan
 terraform apply
 ```
 
-Remove example infrastructure when you no longer need it:
+Use `terraform -chdir=<directory> <command>` to run a command without changing
+your shell's working directory. For example:
 
 ```bash
-terraform destroy
+terraform -chdir=13-local-modules init
+terraform -chdir=13-local-modules plan
 ```
 
-Format Terraform files recursively:
+When an example is no longer needed, remove the resources it created:
+
+```bash
+terraform -chdir=03-first-tf-project destroy
+```
+
+## Formatting and Tests
+
+Format all Terraform files recursively:
 
 ```bash
 make format
 ```
 
-To check formatting without changing files, run `terraform fmt -check -recursive`.
+Check formatting without changing files:
 
-Run Terraform tests in all examples from the repository root. Initialize each
-example containing tests first; mocked providers still require provider schemas:
+```bash
+terraform fmt -check -recursive
+```
+
+Initialize each example that has Terraform tests before running the test suite.
+Mocked providers still require their provider schemas:
 
 ```bash
 terraform -chdir=01-proj-static-website init
@@ -138,19 +177,36 @@ terraform -chdir=modules/s3-security init
 make test
 ```
 
+`make test` searches for `.tftest.hcl` or `.tftest.json` files in example roots
+and `tests/` directories, then runs `terraform test` once from each matching
+configuration.
+
 ## Continuous Integration
 
-The Terraform CI workflow runs on pushes, pull requests targeting `main`, and
-manual dispatch. A trivy job scans all example directories and
-and outputs in atable all severities found in tf files. A second job runs and checks for Terraform formatting, validation, and scans the repository with Checkov. SARIF upload requires code scanning to be available and enabled for the repository.
+The Terraform CI workflow runs for pushes, pull requests targeting `main`, and
+manual dispatch. It has two jobs:
+
+- **Run Trivy Terraform security scan** checks the repository with the Trivy
+  Terraform configuration scanner and reports LOW, MEDIUM, HIGH, and CRITICAL
+  findings as a table.
+- **Terraform formatting, validation and Checkov** checks formatting recursively,
+  initializes and validates the repository's root configuration, and runs
+  Checkov against all Terraform files.
+
+The Checkov job writes a SARIF report and uploads it to GitHub Code Scanning.
+SARIF upload requires Code Scanning to be enabled for the repository. Trivy is
+currently informational because its job has `exit-code: '0'`; Checkov findings
+should be reviewed through the security report and workflow logs.
 
 Some Checkov policies require deployment-specific decisions or production
 services that are outside these learning examples. Any intentional exceptions
 are documented on the affected Terraform resource; review and reassess them
 before adapting an example for production.
 
-The workflow does not run `terraform validate`, `plan`, or `apply`; run those
-locally as appropriate for each example.
+CI does not run `terraform test`, `terraform plan`, or `terraform apply`, and
+it does not validate every example directory separately. Run formatting,
+initialization, validation, tests, and plans locally for the examples you
+change.
 
 > [!WARNING]
 > Some examples create billable AWS resources, configure public network access,
