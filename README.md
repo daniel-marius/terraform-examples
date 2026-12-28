@@ -31,6 +31,7 @@ aws sts get-caller-identity
 | `02-hcl` | Terraform HCL syntax and basic blocks |
 | `02-proj-iam-users` | IAM users, console profiles, and assumable roles |
 | `03-first-tf-project` | First Terraform AWS project |
+| `03-proj-import-lambda` | Importing an existing Lambda function and related resources |
 | `04-backend` | Remote S3 state backend |
 | `05-providers` | Multiple AWS provider configurations |
 | `06-resources` | VPC, subnet, security group, and EC2 resources |
@@ -99,6 +100,86 @@ state and any backups or plans containing secrets, and distribute passwords
 securely. `terraform output -json passwords` reveals them: run it only in a
 secure environment. For production human access, prefer IAM Identity Center and
 require MFA rather than relying on long-lived IAM users.
+
+## Lambda Import Example
+
+The `03-proj-import-lambda` example imports an existing Lambda function and
+the AWS resources used by it into Terraform state:
+
+- The Lambda function `manually-created-lambda`
+- Its CloudWatch log group `/aws/lambda/manually-created-lambda`
+- The IAM role `manually-created-lambda-role-apq5o1ty`
+- The custom IAM execution policy
+- A public Lambda function URL and its invoke permission
+
+The project uses import blocks, so initializing and planning the configuration
+shows the resources that Terraform will add to state and any configuration
+changes needed to match AWS:
+
+```bash
+terraform -chdir=03-proj-import-lambda init
+terraform -chdir=03-proj-import-lambda plan
+terraform -chdir=03-proj-import-lambda apply
+```
+
+To perform the imports explicitly instead of using the import blocks, run:
+
+```bash
+terraform -chdir=03-proj-import-lambda import \
+  aws_lambda_function.this manually-created-lambda
+
+terraform -chdir=03-proj-import-lambda import \
+  aws_cloudwatch_log_group.lambda /aws/lambda/manually-created-lambda
+
+terraform -chdir=03-proj-import-lambda import \
+  aws_iam_role.lambda_execution_role \
+  manually-created-lambda-role-apq5o1ty
+
+terraform -chdir=03-proj-import-lambda import \
+  aws_iam_policy.lambda_execution \
+  arn:aws:iam::905418111066:policy/service-role/AWSLambdaBasicExecutionRole-8659e564-50c0-4e55-bc87-330c6cf096b2
+```
+
+The role and policy ARNs are account-specific. Replace the policy ARN and
+function, log group, or role names with values from the AWS account being
+imported. Import blocks for the IAM role and policy, CloudWatch log group, and
+Lambda function in this example already contain the corresponding IDs.
+
+To generate Terraform configuration from existing AWS resources, add a temporary
+`import` block for a resource that is not yet declared, then run:
+
+```bash
+terraform -chdir=03-proj-import-lambda plan \
+  -generate-config-out=generated.tf
+```
+
+Terraform imports the resource and writes generated configuration to
+`generated.tf`. Move the generated resource block into the appropriate Terraform
+file, review it, and initialize or apply again. Do not commit generated
+credentials or account-specific values until they have been checked.
+
+This is mainly useful when the resource configuration has not been written yet.
+It is not needed for this example's existing Lambda, CloudWatch, IAM role, or
+IAM policy declarations because they already have import blocks.
+
+After importing, review the complete plan and inspect the Lambda resources in
+state:
+
+```bash
+terraform -chdir=03-proj-import-lambda plan
+terraform -chdir=03-proj-import-lambda state list
+terraform -chdir=03-proj-import-lambda state show aws_lambda_function.this
+terraform -chdir=03-proj-import-lambda state show \
+  aws_iam_role.lambda_execution_role
+terraform -chdir=03-proj-import-lambda state show \
+  aws_iam_policy.lambda_execution
+terraform -chdir=03-proj-import-lambda state show \
+  aws_cloudwatch_log_group.lambda
+```
+
+The Lambda function URL and invoke permission do not have import blocks in this
+example. Review their planned creation with `terraform plan`; import or manage
+any pre-existing versions separately if they already exist in AWS.
 
 ## State Manipulation
 
@@ -223,9 +304,10 @@ manual dispatch. It has two jobs:
 
 - **Run Trivy Terraform security scan** checks the repository with the Trivy
   Terraform configuration scanner and reports LOW, MEDIUM, HIGH, and CRITICAL
-  findings as a table. Downloaded Terraform Registry modules are excluded, and
-  [.trivyignore](.trivyignore) documents intentional exceptions for disposable
-  learning examples that would require external infrastructure or ongoing cost.
+  findings as a table. The workflow skips `.terraform` downloaded provider and
+  module caches, sets downloaded Terraform modules to be excluded, and uses
+  [.trivyignore](.trivyignore) for intentional exceptions in disposable
+  learning examples.
 - **Terraform formatting, validation and Checkov** checks formatting recursively,
   initializes and validates the repository's root configuration, and runs
   Checkov against all Terraform files.
