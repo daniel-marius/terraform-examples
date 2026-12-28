@@ -223,7 +223,9 @@ manual dispatch. It has two jobs:
 
 - **Run Trivy Terraform security scan** checks the repository with the Trivy
   Terraform configuration scanner and reports LOW, MEDIUM, HIGH, and CRITICAL
-  findings as a table.
+  findings as a table. Downloaded Terraform Registry modules are excluded, and
+  [.trivyignore](.trivyignore) documents intentional exceptions for disposable
+  learning examples that would require external infrastructure or ongoing cost.
 - **Terraform formatting, validation and Checkov** checks formatting recursively,
   initializes and validates the repository's root configuration, and runs
   Checkov against all Terraform files.

@@ -1,0 +1,9 @@
+# Intentional disposable-example exceptions. Production deployments should
+# review these controls and enable logging, versioning, KMS encryption, flow
+# logs, cross-region controls, WAF, and custom domains as required.
+AWS-0010
+AWS-0011
+AWS-0089
+AWS-0090
+AWS-0132
+AWS-0178

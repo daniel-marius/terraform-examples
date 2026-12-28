@@ -45,6 +45,14 @@ resource "aws_instance" "new_final" {
   # checkov:skip=CKV2_AWS_41:The instance does not need an attached IAM role in this state-move demonstration.
   ami           = data.aws_ami.ubuntu.id
   instance_type = var.instance_type
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  root_block_device {
+    encrypted = true
+  }
 }
 
 module "compute" {
