@@ -11,7 +11,7 @@ module "database" {
     aws_subnet.private2.id
   ]
   credentials = {
-    username = ""
-    password = ""
+    username = var.db_username
+    password = var.db_password
   }
 }

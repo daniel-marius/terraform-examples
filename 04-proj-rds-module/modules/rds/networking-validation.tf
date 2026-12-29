@@ -24,7 +24,7 @@ data "aws_subnet" "input" {
     }
 
     postcondition {
-      condition     = can(lower(self.tags.Access) == "private")
+      condition     = try(lower(self.tags.Access) == "private", false)
       error_message = <<-EOT
         The following subnet is not marked as private:
 
