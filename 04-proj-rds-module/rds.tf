@@ -3,6 +3,7 @@ module "database" {
 
   project_name = "04-proj-rds-module"
   security_group_ids = [
+    aws_security_group.source.id,
     aws_security_group.compliant.id,
     aws_security_group.non_compliant.id
   ]
