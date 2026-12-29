@@ -6,12 +6,14 @@ This example demonstrates one Terraform configuration deployed into separate `de
 
 - A workspace-specific S3 bucket
 - Bucket versioning
-- AES-256 server-side encryption
+- AWS KMS encryption
 - Public access blocking
+- S3 access logging through a dedicated log bucket
+- S3 EventBridge notifications
 - Workspace-specific object retention
 - Workspace and bucket name outputs
 
-A `check` block validates that the selected workspace is `dev`, `stage`, or `prod`.
+A `check` block validates that the selected workspace is `dev`, `stage`, or `prod`. Cross-region replication is not configured for this disposable workspace example.
 
 ## Run locally
 

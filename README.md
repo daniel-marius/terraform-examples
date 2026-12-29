@@ -197,9 +197,10 @@ terraform -chdir=16-tf-workspaces workspace select dev
 terraform -chdir=16-tf-workspaces plan
 ```
 
-The example creates a private, KMS-encrypted S3 bucket with public access blocked
-and lifecycle expiration configured. With the local backend, each workspace uses
-isolated state. An S3 remote-backend example is included in
+The example creates a private, KMS-encrypted S3 bucket with public access blocked,
+access logging, EventBridge notifications, and lifecycle expiration configured.
+Cross-region replication remains outside this workspace-name demonstration.
+With the local backend, each workspace uses isolated state. An S3 remote-backend example is included in
 `backend.tf.example`; it uses `workspace_key_prefix` for workspace isolation
 without trying to interpolate `terraform.workspace` into backend configuration.
 
